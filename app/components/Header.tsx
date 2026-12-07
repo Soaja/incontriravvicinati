@@ -9,6 +9,7 @@ import {SearchOverlay} from './SearchOverlay'
 const navigation = [
   {href: '/', label: 'Homepage'},
   {href: '/articoli', label: 'Articoli'},
+  {href: '/riviste', label: 'Riviste'},
   {href: '/chi-siamo', label: 'Chi siamo'},
   {href: '/redazione', label: 'Redazione'},
   {href: '/contatti', label: 'Contatti'},

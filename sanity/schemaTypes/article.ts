@@ -112,6 +112,7 @@ export const article = defineType({
     defineField({
       name: 'tags',
       title: 'Tag',
+      description: 'Parole chiave (es. nomi di registi, film, festival). Ogni tag diventa un link all’elenco degli articoli con lo stesso tag.',
       type: 'array',
       of: [defineArrayMember({type: 'string'})],
       options: {layout: 'tags'},

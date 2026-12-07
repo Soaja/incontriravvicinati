@@ -3,7 +3,7 @@ import {revalidatePath, revalidateTag} from 'next/cache'
 import {parseBody} from 'next-sanity/webhook'
 import {SANITY_CACHE_TAG} from '@/sanity/lib/cache'
 
-const types = ['article', 'author', 'rubrica', 'issue', 'siteSettings', 'sectionSettings', 'sanity.imageAsset']
+const types = ['article', 'author', 'rubrica', 'issue', 'siteSettings', 'sectionSettings', 'advertisement', 'sanity.imageAsset']
 export async function POST(request: NextRequest) {
   const secret = process.env.SANITY_REVALIDATE_SECRET
   if (!secret) return NextResponse.json({error: 'Webhook non configurato'}, {status: 503})

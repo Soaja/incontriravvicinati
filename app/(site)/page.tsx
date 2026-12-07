@@ -6,6 +6,7 @@ import type {SanityImageSource} from '@sanity/image-url'
 import Image from 'next/image'
 import Link from 'next/link'
 
+import {AdSlot} from '@/app/components/AdSlot'
 import {ArrowIcon} from '@/app/components/ArrowIcon'
 import {FeaturedIssueHero, type FeaturedIssue} from '@/app/components/FeaturedIssueHero'
 import {LongformFeature, type LongformArticle} from '@/app/components/LongformFeature'
@@ -172,6 +173,8 @@ export default async function Home() {
       <SloganSection />
 
       <ReviewsSection reviews={latestReviews} />
+
+      <AdSlot placement="homepage" />
 
       <LongformFeature article={featuredLongform} />
     </main>

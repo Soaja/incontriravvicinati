@@ -33,7 +33,13 @@ export const issue = defineType({
       type: 'date',
       validation: (rule) => rule.required(),
     }),
-    defineField({name: 'description', title: 'Descrizione', type: 'text', rows: 5}),
+    defineField({
+      name: 'description',
+      title: 'Descrizione',
+      type: 'text',
+      rows: 5,
+      description: 'Testo mostrato in homepage, nell’archivio riviste e nella pagina da sfogliare.',
+    }),
     defineField({
       name: 'pageCount',
       title: 'Numero di pagine',

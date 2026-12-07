@@ -1,5 +1,8 @@
 import type {SanityImageSource} from '@sanity/image-url'
 import Image from 'next/image'
+import Link from 'next/link'
+
+import {issueDescription, issuePath} from '@/app/lib/issues'
 
 import {urlFor} from '@/sanity/lib/image'
 
@@ -27,9 +30,6 @@ const dateFormatter = new Intl.DateTimeFormat('it-IT', {
   timeZone: 'UTC',
 })
 
-const featuredIssueDescription =
-  "Il numero d’esordio di Incontri Ravvicinati è dedicato alla Mostra del Cinema di Venezia e ai grandi protagonisti dell’83ª edizione (02/09–12/09). Quale migliore occasione per inaugurare il nostro progetto. Scoprila scaricandola qui sotto!"
-
 export function FeaturedIssueHero({issue}: FeaturedIssueHeroProps) {
   if (!issue) {
     return null
@@ -40,6 +40,7 @@ export function FeaturedIssueHero({issue}: FeaturedIssueHeroProps) {
     : 'Data non disponibile'
   const issueLabel =
     issue.issueNumber !== null ? `N. ${String(issue.issueNumber).padStart(2, '0')}` : 'Numero'
+  const readerPath = issuePath(issue)
   const pdfDownloadUrl = issue.pdfUrl
     ? `${issue.pdfUrl}?dl=${encodeURIComponent('Incontri-Ravvicinati-n00.pdf')}`
     : null
@@ -80,7 +81,7 @@ export function FeaturedIssueHero({issue}: FeaturedIssueHeroProps) {
           </h2>
 
           <div className="issue-hero__details">
-            <p className="issue-hero__description">{featuredIssueDescription}</p>
+            <p className="issue-hero__description">{issueDescription(issue)}</p>
             <p className="issue-hero__meta type-meta">
               {formattedDate}
               {issue.pageCount ? ` · ${issue.pageCount} pagine` : ''}
@@ -97,6 +98,16 @@ export function FeaturedIssueHero({issue}: FeaturedIssueHeroProps) {
           ) : (
             <p className="issue-hero__pdf-missing type-meta">PDF non disponibile</p>
           )}
+
+          {pdfDownloadUrl && readerPath ? (
+            <Link className="issue-hero__download issue-hero__read type-meta" href={readerPath}>
+              Sfoglia la rivista <ArrowIcon />
+            </Link>
+          ) : null}
+
+          <Link className="issue-hero__archive type-meta" href="/riviste">
+            Archivio riviste <ArrowIcon />
+          </Link>
         </div>
       </div>
     </section>

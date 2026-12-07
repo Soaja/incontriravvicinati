@@ -387,7 +387,6 @@ a:focus-visible {
   font-weight: 900;
   line-height: 0.8;
   letter-spacing: -0.075em;
-  text-transform: uppercase;
   text-wrap: balance;
   overflow-wrap: break-word;
 }
@@ -541,7 +540,6 @@ a:focus-visible {
   font-weight: 850;
   line-height: 0.9;
   letter-spacing: -0.06em;
-  text-transform: uppercase;
   overflow-wrap: break-word;
 }
 
@@ -860,7 +858,6 @@ a:focus-visible {
   font-weight: 850;
   line-height: 0.9;
   letter-spacing: -0.06em;
-  text-transform: uppercase;
   overflow-wrap: break-word;
 }
 
@@ -988,7 +985,6 @@ a:focus-visible {
   font-weight: 900;
   line-height: 0.84;
   letter-spacing: -0.075em;
-  text-transform: uppercase;
   overflow-wrap: break-word;
 }
 
@@ -2078,7 +2074,6 @@ a:focus-visible {
   font-weight: 850;
   line-height: 0.88;
   letter-spacing: -0.06em;
-  text-transform: uppercase;
   overflow-wrap: break-word;
 }
 
@@ -4100,4 +4095,399 @@ a:focus-visible {
   .article-body__figure--full-width figcaption {
     padding-inline: var(--container-gutter);
   }
+}
+/* Batch 4: redazione bios, justified reading text, ranking headings, mobile longform image. */
+.member-bio {
+  grid-column: 1 / -1;
+  max-width: 50ch;
+  margin-top: var(--space-4);
+}
+.member-bio summary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  list-style: none;
+}
+.member-bio summary::-webkit-details-marker {
+  display: none;
+}
+.member-bio summary::after {
+  content: '+';
+  font: 700 1rem/1 var(--font-data);
+}
+.member-bio[open] summary::after {
+  content: '−';
+}
+.member-bio summary:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+}
+.member-bio p {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.55;
+}
+.editors-roster .member-bio,
+.social-roster .member-bio {
+  grid-column: 2 / -1;
+  margin-top: 0;
+}
+.article-body p,
+.article-body li {
+  text-align: justify;
+  hyphens: auto;
+}
+.article-body h2.article-body__rank {
+  max-width: none;
+  margin: 2em 0 0.7em;
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+@media (min-width: 48rem) {
+  .direction-member .member-bio {
+    grid-column: 5 / 11;
+  }
+  .art-roster-member:nth-child(3):last-child {
+    grid-column: 1 / 13;
+  }
+}
+@media (max-width: 47.99rem) {
+  /* Full-bleed via negative margins: a fixed 100% width shifted the image left off-screen. */
+  .longform-feature__image-link {
+    width: auto;
+  }
+}
+.article-tags a {
+  text-decoration: none;
+}
+.article-tags a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+}
+/* Batch 4: magazine archive and page-turning reader. */
+.issue-hero__read {
+  margin-top: var(--space-3);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.issue-hero__archive {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  text-decoration: none;
+}
+.issue-hero__archive:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+}
+.issue-hero__download--secondary {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.issues-archive {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: var(--rule);
+}
+.issues-archive__item {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-6) clamp(1rem, 2vw, 2rem);
+  border-top: var(--rule);
+  padding-block: clamp(2rem, 5vw, 5rem);
+}
+.issues-archive__cover {
+  position: relative;
+  grid-column: 1 / -1;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--color-ink);
+}
+.issues-archive__cover img {
+  object-fit: cover;
+}
+.issues-archive__content {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.issues-archive__number {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 8vw, 6rem);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.08em;
+}
+.issues-archive h2 {
+  margin: var(--space-4) 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+.issues-archive h2 a {
+  text-decoration: none;
+}
+.issues-archive h2 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+}
+.issues-archive__description,
+.issue-page__description {
+  max-width: 44rem;
+  margin: var(--space-4) 0 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  line-height: 1.5;
+}
+.issues-archive__actions .issue-hero__download + .issue-hero__download {
+  margin-top: var(--space-3);
+}
+.issues-archive__empty {
+  padding-block: var(--space-12);
+}
+.issue-page {
+  padding-block: clamp(2rem, 5vw, 5rem) clamp(4rem, 8vw, 8rem);
+}
+.issue-page__header {
+  border-top: var(--rule);
+  padding-block: var(--space-6) clamp(2rem, 4vw, 4rem);
+}
+.issue-page__header .issue-hero__title {
+  margin-top: var(--space-4);
+}
+.issue-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+}
+.issue-page__actions .issue-hero__download {
+  margin-top: var(--space-8);
+}
+.issue-page__actions .article-back-link {
+  margin-top: var(--space-8);
+}
+.issue-reader {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-block: var(--rule);
+  padding-block: var(--space-6);
+  background: #ecebe6;
+}
+.issue-reader--fullscreen {
+  justify-content: center;
+  border: 0;
+  padding: var(--space-4);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.issue-reader--error,
+.issue-reader__loading {
+  min-height: 50vh;
+  justify-content: center;
+  text-align: center;
+}
+.issue-reader__loading {
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+.issue-reader__stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+  cursor: pointer;
+  perspective: 2400px;
+  touch-action: pan-y;
+  user-select: none;
+}
+.issue-reader__page {
+  position: relative;
+  flex: 0 0 auto;
+  background: #fff;
+  box-shadow: 0 2px 18px rgb(0 0 0 / 0.18);
+}
+.issue-reader__page--blank {
+  background: transparent;
+  box-shadow: none;
+}
+.issue-reader__page:empty:not(.issue-reader__page--blank)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--color-muted);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: issue-reader-spin 0.8s linear infinite;
+}
+.issue-reader__stage--spread .issue-reader__page:first-child:not(.issue-reader__page--blank) {
+  background-image: linear-gradient(to left, rgb(0 0 0 / 0.12), transparent 4%);
+}
+.issue-reader__page canvas,
+.issue-reader__fold canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.issue-reader__fold {
+  position: absolute;
+  z-index: 2;
+  background: #fff;
+  backface-visibility: hidden;
+  box-shadow: 0 2px 18px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+  animation: issue-reader-fold-next 650ms cubic-bezier(0.45, 0.05, 0.4, 1) forwards;
+  transform-origin: left center;
+}
+.issue-reader__fold--prev {
+  animation-name: issue-reader-fold-prev;
+  transform-origin: right center;
+}
+@keyframes issue-reader-fold-next {
+  from {
+    transform: rotateY(0);
+  }
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+@keyframes issue-reader-fold-prev {
+  from {
+    transform: rotateY(0);
+  }
+  to {
+    transform: rotateY(180deg);
+  }
+}
+@keyframes issue-reader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.issue-reader__controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  width: min(100%, 40rem);
+  margin-top: var(--space-4);
+}
+.issue-reader__controls p {
+  margin: 0;
+  text-align: center;
+}
+.issue-reader__controls button,
+.issue-reader__tools button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid currentColor;
+  padding-inline: var(--space-4);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.issue-reader__controls button:first-child {
+  justify-self: start;
+}
+.issue-reader__controls button:last-child {
+  justify-self: end;
+}
+.issue-reader__controls button:hover:not(:disabled),
+.issue-reader__tools button:hover {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+.issue-reader__controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.issue-reader__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  width: min(100%, 40rem);
+  margin-top: var(--space-3);
+}
+.issue-reader__tools label {
+  flex: 1 1 12rem;
+}
+.issue-reader__tools input {
+  width: 100%;
+  accent-color: var(--color-ink);
+}
+.issue-reader--fullscreen .issue-reader__tools input {
+  accent-color: var(--color-accent);
+}
+@media (min-width: 48rem) {
+  .issues-archive__cover {
+    grid-column: 1 / 5;
+  }
+  .issues-archive__content {
+    grid-column: 6 / 13;
+    align-self: center;
+  }
+  .issues-archive__actions .issue-hero__download {
+    width: min(100%, 22rem);
+  }
+}
+@media (max-width: 47.99rem) {
+  .issue-reader {
+    margin-inline: calc(-1 * var(--container-gutter));
+    padding-inline: var(--space-2);
+  }
+  .issue-reader__controls button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .issue-reader__fold {
+    display: none;
+  }
+}
+/* Batch 4: advertising space (Studio → Pubblicità). */
+.ad-slot {
+  margin-block: clamp(3rem, 7vw, 6rem);
+  border-top: var(--rule);
+  padding-top: var(--space-3);
+}
+.ad-slot__label {
+  margin: 0 0 var(--space-3);
+  color: var(--color-muted);
+}
+.ad-slot a {
+  display: block;
+}
+.ad-slot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ad-slot--homepage {
+  margin-top: 0;
 }

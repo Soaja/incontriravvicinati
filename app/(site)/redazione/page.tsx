@@ -17,6 +17,8 @@ export const metadata: Metadata = {
 type RosterMember = {
   name: string
   role: string
+  /** Other spellings used by the author document in Sanity. */
+  aliases?: string[]
 }
 
 type AuthorAsset = {
@@ -28,38 +30,44 @@ type AuthorAsset = {
   photo: (SanityImageSource & {alt?: string | null}) | null
 }
 
+const PHOTO_SIZE = 112
+
 const direction: RosterMember[] = [
-  {role: 'Direttore responsabile', name: 'Giorgio Centrella'},
+  {role: 'Direttore', name: 'Giorgio Centrella'},
   {role: 'Coordinatore editoriale', name: 'Alessandro Ritrovato'},
-  {role: 'Caporedattore', name: 'Penelope Beltrami'},
+  {role: 'Coordinatore editoriale', name: 'Eugenio Begato'},
+  {role: 'Caporedattrice', name: 'Penelope Beltrami'},
+  {role: 'Caporedattore', name: 'Luca Dimauro'},
 ]
 
 const artDirection: RosterMember[] = [
-  {role: 'Grafica / Art Direction', name: 'Martina Corbani'},
-  {role: 'Grafica / Art Direction', name: 'Maria Vittoria Ferraioli'},
-  {role: 'Grafica / Art Direction', name: 'Martina Piazza'},
-  {role: 'Grafica / Art Direction', name: 'Pamela Vinciguerra'},
+  {role: 'Direttrice creativa', name: 'Martina Piazza'},
+  {role: 'Grafica rivista', name: 'Simone De Col'},
+  {role: 'Grafica social', name: 'Pamela Vinciguerra'},
 ]
 
 const editors: RosterMember[] = [
-  {role: 'Redattore', name: 'Eugenio Begato'},
   {role: 'Redattore', name: 'Lorenzo Bertoldo'},
-  {role: 'Redattore', name: 'Luca Dimauro'},
-  {role: 'Redattore', name: 'Alessandro Lombardi'},
-  {role: 'Redattore', name: 'Elena Cosentino'},
-  {role: 'Redattore', name: 'Yasmine Pattaro'},
-  {role: 'Redattore', name: 'Tommaso Clementi'},
-  {role: 'Redattore', name: 'Alfonso La Manna'},
-  {role: 'Redattore', name: 'Gianluca Zanni'},
   {role: 'Redattore', name: 'Michele Biocotino'},
+  {role: 'Redattore', name: 'Elena Cosentino'},
+  {role: 'Redattore', name: 'Tommaso Clementi'},
+  {role: 'Redattore', name: 'Letizia Giribaldi'},
+  {role: 'Redattore', name: 'Alfonso La Manna'},
+  {role: 'Redattore', name: 'Alessandro Lombardi'},
+  {role: 'Redattore', name: 'Yasmine Isabella Pattaro', aliases: ['Yasmine Pattaro']},
+  {role: 'Redattore', name: 'Rebecca Tassinari'},
+]
+
+const events: RosterMember[] = [
+  {role: 'Eventi / Logistica', name: 'Martina Corbani'},
+  {role: 'Eventi / Logistica', name: 'Maria Vittoria Ferraioli'},
+  {role: 'Eventi / Logistica', name: 'Camilla Laviano'},
 ]
 
 const communication: RosterMember[] = [
-  {role: 'Comunicazione / Social', name: 'Lidiya Castiglioni'},
-  {role: 'Comunicazione / Social', name: 'Letizia Giribaldi'},
   {role: 'Comunicazione / Social', name: 'Angelica Salerno'},
-  {role: 'Comunicazione / Social', name: 'Francesca Suman'},
   {role: 'Comunicazione / Social', name: 'Simone Sgambetterra'},
+  {role: 'Comunicazione / Social', name: 'Francesca Suman'},
 ]
 
 function normalizedName(name: string) {
@@ -76,6 +84,18 @@ function MemberName({member, asset}: {member: RosterMember; asset?: AuthorAsset}
   ) : (
     member.name
   )
+}
+
+/** The biography stays available for every department, but only opens on request. */
+function MemberBio({asset}: {asset?: AuthorAsset}) {
+  const bio = asset?.bio?.trim()
+
+  return bio ? (
+    <details className="member-bio">
+      <summary className="type-meta">Leggi la bio</summary>
+      <p>{bio}</p>
+    </details>
+  ) : null
 }
 
 function SocialMemberName({member, asset}: {member: RosterMember; asset?: AuthorAsset}) {
@@ -102,6 +122,10 @@ export default async function RedazionePage() {
   const assetsByName = new Map(
     authorAssets.flatMap((author) => (author.name ? [[normalizedName(author.name), author] as const] : [])),
   )
+  const assetFor = (member: RosterMember) =>
+    [member.name, ...(member.aliases ?? [])]
+      .map((name) => assetsByName.get(normalizedName(name)))
+      .find(Boolean)
 
   return (
     <main id="main-content" className="site-container redazione-page masthead-page">
@@ -122,17 +146,17 @@ export default async function RedazionePage() {
 
         <div className="direction-list">
           {direction.map((member, index) => {
-            const asset = assetsByName.get(normalizedName(member.name))
+            const asset = assetFor(member)
 
             return (
               <article key={member.name} className="direction-member">
                 <span aria-hidden="true">0{index + 1}</span>
                 <p className="type-meta">{member.role}</p>
                 <h3 className="masthead-name">
-                  <AuthorPhoto author={asset ?? {name: member.name}} size={80} />
+                  <AuthorPhoto author={asset ?? {name: member.name}} size={PHOTO_SIZE} />
                   <MemberName member={member} asset={asset} />
                 </h3>
-                {asset?.bio ? <p className="direction-member__bio">{asset.bio}</p> : null}
+                <MemberBio asset={asset} />
               </article>
             )
           })}
@@ -147,7 +171,7 @@ export default async function RedazionePage() {
 
         <div className="art-roster">
           {artDirection.map((member, index) => {
-            const asset = assetsByName.get(normalizedName(member.name))
+            const asset = assetFor(member)
 
             return (
               <article
@@ -162,10 +186,10 @@ export default async function RedazionePage() {
 
 
                 <h3 className="masthead-name">
-                  <AuthorPhoto author={asset ?? {name: member.name}} size={80} />
+                  <AuthorPhoto author={asset ?? {name: member.name}} size={PHOTO_SIZE} />
                   <MemberName member={member} asset={asset} />
                 </h3>
-                {asset?.bio ? <p className="art-roster-member__bio">{asset.bio}</p> : null}
+                <MemberBio asset={asset} />
               </article>
             )
           })}
@@ -180,40 +204,67 @@ export default async function RedazionePage() {
 
         <ol className="editors-roster">
           {editors.map((member, index) => {
-            const asset = assetsByName.get(normalizedName(member.name))
+            const asset = assetFor(member)
 
             return (
               <li key={member.name}>
                 <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 <p className="type-meta">{member.role}</p>
                 <h3 className="masthead-name">
-                  <AuthorPhoto author={asset ?? {name: member.name}} size={80} />
+                  <AuthorPhoto author={asset ?? {name: member.name}} size={PHOTO_SIZE} />
                   <MemberName member={member} asset={asset} />
                 </h3>
+                <MemberBio asset={asset} />
               </li>
             )
           })}
         </ol>
       </section>
 
+      <section className="masthead-social masthead-events" aria-labelledby="events-heading">
+        <header className="masthead-section-header">
+          <p className="type-meta">Organizzazione / 04</p>
+          <h2 id="events-heading">Eventi e logistica</h2>
+        </header>
+
+        <ul className="social-roster">
+          {events.map((member, index) => {
+            const asset = assetFor(member)
+
+            return (
+              <li key={member.name}>
+                <span aria-hidden="true">E/{String(index + 1).padStart(2, '0')}</span>
+                <h3 className="masthead-name">
+                  <AuthorPhoto author={asset ?? {name: member.name}} size={PHOTO_SIZE} />
+                  <SocialMemberName member={member} asset={asset} />
+                </h3>
+                <p className="type-meta">{member.role}</p>
+                <MemberBio asset={asset} />
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
       <section className="masthead-social" aria-labelledby="social-heading">
         <header className="masthead-section-header">
-          <p className="type-meta">Relazioni / 04</p>
+          <p className="type-meta">Relazioni / 05</p>
           <h2 id="social-heading">Comunicazione e Social</h2>
         </header>
 
         <ul className="social-roster">
           {communication.map((member, index) => {
-            const asset = assetsByName.get(normalizedName(member.name))
+            const asset = assetFor(member)
 
             return (
               <li key={member.name}>
                 <span aria-hidden="true">S/{String(index + 1).padStart(2, '0')}</span>
                 <h3 className="masthead-name">
-                  <AuthorPhoto author={asset ?? {name: member.name}} size={80} />
+                  <AuthorPhoto author={asset ?? {name: member.name}} size={PHOTO_SIZE} />
                   <SocialMemberName member={member} asset={asset} />
                 </h3>
                 <p className="type-meta">{member.role}</p>
+                <MemberBio asset={asset} />
               </li>
             )
           })}

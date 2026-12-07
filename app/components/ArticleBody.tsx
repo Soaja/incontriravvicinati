@@ -58,13 +58,15 @@ function BodyImage({value, title}: {value: ArticleBodyImage; title: string}) {
   )
 }
 
+const blockComponents = {
+  normal: ({children}) => <p>{children}</p>,
+  h2: ({children}) => <h2>{children}</h2>,
+  h3: ({children}) => <h3>{children}</h3>,
+  blockquote: ({children}) => <blockquote>{children}</blockquote>,
+} satisfies PortableTextComponents['block']
+
 const portableTextComponents: PortableTextComponents = {
-  block: {
-    normal: ({children}) => <p>{children}</p>,
-    h2: ({children}) => <h2>{children}</h2>,
-    h3: ({children}) => <h3>{children}</h3>,
-    blockquote: ({children}) => <blockquote>{children}</blockquote>,
-  },
+  block: blockComponents,
   marks: {
     strong: ({children}) => <strong>{children}</strong>,
     em: ({children}) => <em>{children}</em>,
@@ -92,14 +94,51 @@ const portableTextComponents: PortableTextComponents = {
   },
 }
 
-export function ArticleBody({value, title = 'Immagine dell’articolo'}: {value: PortableTextBlock[]; title?: string}) {
+/** Ranking entries ("10. 2007: Lussuria …") written as plain paragraphs in Classifiche. */
+const RANKING_ENTRY = /^\s*\d{1,3}\s*[.)°]\s*\S/
+
+function blockText(block: PortableTextBlock) {
+  return Array.isArray(block.children)
+    ? block.children.map((child) => (typeof child?.text === 'string' ? child.text : '')).join('')
+    : ''
+}
+
+function isRankingEntry(block: PortableTextBlock) {
+  const text = blockText(block).trim()
+  return !block.listItem && text.length <= 160 && RANKING_ENTRY.test(text)
+}
+
+export function ArticleBody({
+  value,
+  title = 'Immagine dell’articolo',
+  ranking = false,
+}: {
+  value: PortableTextBlock[]
+  title?: string
+  /** Render ranking entries of Classifiche articles as h2 headings. */
+  ranking?: boolean
+}) {
   if (!Array.isArray(value) || value.length === 0) {
     return null
   }
 
+  const components: PortableTextComponents = {
+    ...portableTextComponents,
+    block: {
+      ...blockComponents,
+      normal: ({children, value: block}) =>
+        ranking && isRankingEntry(block) ? (
+          <h2 className="article-body__rank">{children}</h2>
+        ) : (
+          <p>{children}</p>
+        ),
+    },
+    types: {image: ({value}) => <BodyImage value={value as ArticleBodyImage} title={title} />},
+  }
+
   return (
     <div className="article-body">
-      <PortableText value={value} components={{...portableTextComponents, types: {image: ({value}) => <BodyImage value={value as ArticleBodyImage} title={title} />}}} />
+      <PortableText value={value} components={components} />
     </div>
   )
 }

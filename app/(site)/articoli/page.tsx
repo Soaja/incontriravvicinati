@@ -18,22 +18,26 @@ export async function generateMetadata({searchParams}: Props): Promise<Metadata>
   const params = await searchParams
   const type = first(params.type) ?? ''
   const authorSlug = first(params.author)?.trim() ?? ''
+  const tag = first(params.tag)?.trim() ?? ''
   const page = pageNumber(params.pagina) ?? 1
   const section = sections.find(section => section.slug === type)
   const author = authorSlug ? (await sanityFetch<Author | null>({query: AUTHOR_QUERY, params: {slug: authorSlug}})).data : null
-  const title = author ? `Articoli di ${author.name?.trim()}${section ? ` · ${section.label}` : ''}` : section ? `${section.label} di cinema` : 'Articoli di cinema'
+  const title = tag ? `Articoli sul tema “${tag}”` : author ? `Articoli di ${author.name?.trim()}${section ? ` · ${section.label}` : ''}` : section ? `${section.label} di cinema` : 'Articoli di cinema'
   return {title: `${title}${page > 1 ? ` · Pagina ${page}` : ''} | Incontri Ravvicinati`,
     description: metaDescription(author ? `${section?.label ?? 'Articoli'} di ${author.name?.trim()} per Incontri Ravvicinati. ${author.bio?.trim() || 'Recensioni, analisi e storie di cinema.'}` : section ? `${section.label} di cinema: film, autori e cultura cinematografica raccontati dalla rivista indipendente Incontri Ravvicinati.` : 'Tutti gli articoli di Incontri Ravvicinati: recensioni, approfondimenti, interviste e storie per esplorare il cinema dentro e fuori dai set.'),
-    alternates: seoAlternates(siteUrl + pageUrl('/articoli', {type: section?.slug ?? '', author: authorSlug}, page))}
+    alternates: seoAlternates(siteUrl + pageUrl('/articoli', {type: section?.slug ?? '', author: authorSlug, tag}, page)),
+    // Tag lists repeat existing articles: keep them crawlable but out of the index.
+    ...(tag ? {robots: {index: false, follow: true}} : {})}
 }
 
-type Props = {searchParams: Promise<{type?: QueryValue; author?: QueryValue; pagina?: QueryValue}>}
+type Props = {searchParams: Promise<{type?: QueryValue; author?: QueryValue; tag?: QueryValue; pagina?: QueryValue}>}
 const first = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value
 
 export default async function ArticoliPage({searchParams}: Props) {
   const params = await searchParams
   const requestedType = first(params.type) ?? ''
   const authorSlug = first(params.author)?.trim() ?? ''
+  const tag = first(params.tag)?.trim() ?? ''
   const page = pageNumber(params.pagina)
   if (!page || page > Math.floor(Number.MAX_SAFE_INTEGER / ARTICLES_PER_PAGE)) notFound()
   if (requestedType === 'selezione' || requestedType === 'altri-articoli') {
@@ -44,9 +48,9 @@ export default async function ArticoliPage({searchParams}: Props) {
   }
   const section = sections.find(section => section.slug === requestedType)
   if (requestedType && !section) notFound()
-  const urlParams = {type: section?.slug ?? '', author: authorSlug}
+  const urlParams = {type: section?.slug ?? '', author: authorSlug, tag}
   if (params.pagina !== undefined && page === 1) permanentRedirect(pageUrl('/articoli', urlParams))
-  const queryParams = {articleType: section?.value ?? '', authorSlug, rubricaSlug: ''}
+  const queryParams = {articleType: section?.value ?? '', authorSlug, rubricaSlug: '', tagName: tag}
   const [articlesResult, orderResult, authorResult] = await Promise.all([
     sanityFetch<{total: number; articles: ArticleListItem[]}>({query: `{"total": ${ARCHIVE_COUNT_QUERY}, "articles": ${archivePageQuery(page)}}`, params: queryParams}),
     sanityFetch({query: SECTION_ORDER_QUERY}),
@@ -84,7 +88,11 @@ export default async function ArticoliPage({searchParams}: Props) {
         <p className="type-meta">Articoli di {author?.name?.trim() ?? authorSlug.replaceAll('-', ' ')}</p>
         <Link className="type-meta" href="/articoli">Rimuovi filtro ×</Link>
       </div> : null}
-      <ArticleList articles={articles} total={total} offset={(page - 1) * ARTICLES_PER_PAGE} heading={section?.label ?? (author ? 'Gli articoli dell’autore' : 'Tutte le storie')} />
+      {tag ? <div className="articles-page__active-filter">
+        <p className="type-meta">Tag: #{tag}</p>
+        <Link className="type-meta" href="/articoli">Rimuovi filtro ×</Link>
+      </div> : null}
+      <ArticleList articles={articles} total={total} offset={(page - 1) * ARTICLES_PER_PAGE} heading={tag ? `#${tag}` : section?.label ?? (author ? 'Gli articoli dell’autore' : 'Tutte le storie')} />
       <Pagination page={page} total={total} path="/articoli" params={urlParams} />
     </main>
   )

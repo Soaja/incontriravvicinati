@@ -30,7 +30,7 @@ export default async function RubricaPage({params, searchParams}: Props) {
   if (query.pagina !== undefined && page === 1) permanentRedirect(path)
   const [columnResult, articlesResult] = await Promise.all([
     sanityFetch({query: RUBRICA_QUERY, params: {slug}}),
-    sanityFetch<{total: number; articles: ArticleListItem[]}>({query: `{"total": ${ARCHIVE_COUNT_QUERY}, "articles": ${archivePageQuery(page)}}`, params: {articleType: '', authorSlug: '', rubricaSlug: slug}}),
+    sanityFetch<{total: number; articles: ArticleListItem[]}>({query: `{"total": ${ARCHIVE_COUNT_QUERY}, "articles": ${archivePageQuery(page)}}`, params: {articleType: '', authorSlug: '', rubricaSlug: slug, tagName: ''}}),
   ])
   const rubrica = columnResult.data as Column | null
   if (!rubrica) notFound()

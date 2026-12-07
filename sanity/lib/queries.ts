@@ -75,13 +75,13 @@ export const HOMEPAGE_QUERY = defineQuery(/* groq */ `
   }
 `)
 
+// The issue marked "In evidenza" wins; without one, the latest published issue is shown.
 export const FEATURED_ISSUE_QUERY = defineQuery(/* groq */ `
   *[
     _type == "issue" &&
-    featured == true &&
     defined(publicationDate) &&
     publicationDate <= now()
-  ] | order(publicationDate desc, issueNumber desc, _id asc)[0] {
+  ] | order(coalesce(featured, false) desc, publicationDate desc, issueNumber desc, _id asc)[0] {
     _id,
     title,
     issueNumber,
@@ -210,6 +210,7 @@ export const ARTICLE_METADATA_QUERY = defineQuery(/* groq */ `
     excerpt,
     publishedAt,
     articleType,
+    tags,
     ${articlePeopleFields},
     "coverImage": select(
       defined(coverImage.asset._ref) => coverImage {
@@ -309,5 +310,68 @@ export const RUBRICA_QUERY = defineQuery(/* groq */ `
 export const AUTHOR_QUERY = defineQuery(/* groq */ `
   *[_type == "author" && (slug.current == $slug || _id == $slug)][0]{
     _id, name, "slug": slug.current, role, bio, photo{asset->{_id, url, metadata{dimensions, lqip}}, crop, hotspot, alt}
+  }
+`)
+
+const issueFields = /* groq */ `
+  _id,
+  title,
+  issueNumber,
+  publicationDate,
+  description,
+  pageCount,
+  "coverImage": select(
+    defined(coverImage.asset._ref) => coverImage {
+      asset,
+      crop,
+      hotspot,
+      alt
+    },
+    null
+  ),
+  "pdfUrl": pdfFile.asset->url
+`
+
+const publishedIssueFilter = /* groq */ `
+  _type == "issue" &&
+  defined(issueNumber) &&
+  defined(publicationDate) &&
+  publicationDate <= now() &&
+  !(_id in path("drafts.**")) &&
+  !(_id in path("versions.**"))
+`
+
+/** Every published issue, newest first, for the magazine archive. */
+export const ISSUES_ARCHIVE_QUERY = defineQuery(/* groq */ `
+  *[${publishedIssueFilter}] | order(publicationDate desc, issueNumber desc, _id asc) {
+    ${issueFields}
+  }
+`)
+
+export const ISSUE_QUERY = defineQuery(/* groq */ `
+  *[${publishedIssueFilter} && issueNumber == $issueNumber] | order(publicationDate desc, _id asc)[0] {
+    ${issueFields}
+  }
+`)
+
+/** The most recent active advertisement for a placement ("homepage" or "article"). */
+export const ADVERTISEMENT_QUERY = defineQuery(/* groq */ `
+  *[
+    _type == "advertisement" &&
+    active == true &&
+    $placement in placements &&
+    defined(image.asset._ref) &&
+    (!defined(startDate) || startDate <= now()) &&
+    (!defined(endDate) || endDate > now()) &&
+    !(_id in path("drafts.**")) &&
+    !(_id in path("versions.**"))
+  ] | order(_updatedAt desc)[0] {
+    _id,
+    url,
+    "image": image {asset->{_id, url, metadata{dimensions}}, crop, hotspot, alt},
+    "mobileImage": select(
+      defined(mobileImage.asset._ref) => mobileImage {asset->{_id, url, metadata{dimensions}}, crop, hotspot},
+      null
+    )
   }
 `)

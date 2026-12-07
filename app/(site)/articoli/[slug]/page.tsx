@@ -9,6 +9,7 @@ import type {Metadata} from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 
+import {AdSlot} from '@/app/components/AdSlot'
 import {ArrowIcon} from '@/app/components/ArrowIcon'
 import {notFound} from 'next/navigation'
 import type {PortableTextBlock} from 'next-sanity'
@@ -89,7 +90,7 @@ type ArticlePageData = {
   related: RelatedArticle[]
 }
 
-type ArticleMetadata = Pick<Article, 'title' | 'excerpt' | 'publishedAt' | '_updatedAt' | 'coverImage' | 'articleType'> & {
+type ArticleMetadata = Pick<Article, 'title' | 'excerpt' | 'publishedAt' | '_updatedAt' | 'coverImage' | 'articleType' | 'tags'> & {
   author: Author | null
   authors?: Author[] | null
 }
@@ -136,9 +137,12 @@ export async function generateMetadata({params}: ArticlePageProps): Promise<Meta
       imageBuilder.width(1200).height(630).fit('crop').auto('format').url(),
     ) ?? undefined
 
+  const tags = article.tags?.map((tag) => tag.trim()).filter(Boolean) ?? []
+
   return {
     title: `${title} | Incontri Ravvicinati`,
     description,
+    keywords: tags.length ? tags : undefined,
     alternates: seoAlternates(canonical),
     openGraph: {
       type: 'article',
@@ -150,6 +154,7 @@ export async function generateMetadata({params}: ArticlePageProps): Promise<Meta
       modifiedTime: article._updatedAt ?? undefined,
       authors: articleAuthors(article).flatMap(author => authorHref(author) ? [siteUrl + authorHref(author)] : []),
       section: sectionLabel(article.articleType),
+      tags: tags.length ? tags : undefined,
       images: image ? [{url: image, width: 1200, height: 630, alt: article.coverImage?.alt?.trim() || article.title}] : undefined,
     },
     twitter: {card: 'summary_large_image', title, description,
@@ -195,6 +200,7 @@ export default async function ArticlePage({params}: ArticlePageProps) {
     author: authors.map(author => ({'@type': 'Person', name: author.name?.trim(), url: authorHref(author) ? `${siteUrl}${authorHref(author)}` : undefined})),
     publisher,
     articleSection: sectionLabel(article.articleType),
+    keywords: article.tags?.length ? article.tags.join(', ') : undefined,
     inLanguage: 'it-IT',
   }
 
@@ -244,12 +250,14 @@ export default async function ArticlePage({params}: ArticlePageProps) {
         ) : null}
 
         <div className="article-reading-column">
-          {article.body ? <ArticleBody value={article.body} title={article.title} /> : null}
+          {article.body ? <ArticleBody value={article.body} title={article.title} ranking={article.articleType === 'classifiche'} /> : null}
 
           {article.tags?.length ? (
             <ul className="article-tags type-meta" aria-label="Tag dell'articolo">
               {article.tags.map((tag) => (
-                <li key={tag}>{tag}</li>
+                <li key={tag}>
+                  <Link href={`/articoli?tag=${encodeURIComponent(tag.trim())}`}>{tag.trim()}</Link>
+                </li>
               ))}
             </ul>
           ) : null}
@@ -265,6 +273,8 @@ export default async function ArticlePage({params}: ArticlePageProps) {
               </div>
             </aside>
           ))}
+
+          <AdSlot placement="article" />
         </div>
       </article>
 

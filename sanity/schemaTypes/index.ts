@@ -6,7 +6,8 @@ import {issue} from './issue'
 import {siteSettings} from './siteSettings'
 import {rubrica} from './rubrica'
 import {sectionSettings} from './sectionSettings'
+import {advertisement} from './advertisement'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [article, author, issue, siteSettings, rubrica, sectionSettings],
+  types: [article, author, issue, siteSettings, rubrica, sectionSettings, advertisement],
 }
