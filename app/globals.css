@@ -4285,6 +4285,16 @@ a:focus-visible {
   padding-block: var(--space-6);
   background: #ecebe6;
 }
+.issue-reader--embed {
+  padding: 0;
+}
+.issue-reader__embed {
+  display: block;
+  width: 100%;
+  height: min(85vh, 900px);
+  min-height: 480px;
+  border: 0;
+}
 .issue-reader--fullscreen {
   justify-content: center;
   border: 0;

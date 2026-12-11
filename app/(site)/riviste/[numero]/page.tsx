@@ -4,7 +4,7 @@ import {notFound} from 'next/navigation'
 
 import {ArrowIcon} from '@/app/components/ArrowIcon'
 import {IssueFlipbook} from '@/app/components/IssueFlipbook'
-import {issueDate, issueDescription, issueDownloadUrl, issueLabel, type Issue} from '@/app/lib/issues'
+import {issueDate, issueDescription, issueDownloadUrl, issueFlipbookEmbedUrl, issueLabel, type Issue} from '@/app/lib/issues'
 import {metaDescription, seoAlternates} from '@/app/lib/seo'
 import {siteUrl} from '@/app/lib/site-url'
 import {getSanityImageUrl} from '@/sanity/lib/image'
@@ -15,9 +15,9 @@ export const revalidate = 60
 
 type Props = {params: Promise<{numero: string}>}
 
-/** Only canonical positive integers ("1", not "01" or "1.0") are issue URLs. */
+/** Only canonical integers ("0", "1", not "01" or "1.0") are issue URLs. */
 function parseIssueNumber(value: string) {
-  return /^[1-9]\d{0,5}$/.test(value) ? Number(value) : null
+  return /^(0|[1-9]\d{0,5})$/.test(value) ? Number(value) : null
 }
 
 async function loadIssue(numero: string) {
@@ -62,6 +62,7 @@ export default async function IssuePage({params}: Props) {
   const title = issue.title?.trim() || 'Incontri Ravvicinati'
   const label = issueLabel(issue)
   const downloadUrl = issueDownloadUrl(issue)
+  const flipbookEmbedUrl = issueFlipbookEmbedUrl(issue)
 
   return (
     <main id="main-content" className="site-container issue-page">
@@ -83,7 +84,18 @@ export default async function IssuePage({params}: Props) {
         <p className="issue-page__description">{issueDescription(issue)}</p>
       </header>
 
-      {issue.pdfUrl ? (
+      {flipbookEmbedUrl ? (
+        <div className="issue-reader issue-reader--embed">
+          <iframe
+            className="issue-reader__embed"
+            src={flipbookEmbedUrl}
+            title={`${title} ${label} · rivista sfogliabile`}
+            allow="fullscreen; clipboard-write"
+            allowFullScreen
+            loading="lazy"
+          />
+        </div>
+      ) : issue.pdfUrl ? (
         <IssueFlipbook pdfUrl={issue.pdfUrl} title={`${title} ${label}`} downloadUrl={downloadUrl} />
       ) : (
         <p className="issue-hero__pdf-missing type-meta">PDF non disponibile</p>

@@ -15,7 +15,7 @@ export const issue = defineType({
       name: 'issueNumber',
       title: 'Numero',
       type: 'number',
-      validation: (rule) => rule.required().integer().positive(),
+      validation: (rule) => rule.required().integer().min(0),
     }),
     defineField({
       name: 'coverImage',
@@ -51,6 +51,14 @@ export const issue = defineType({
       title: 'File PDF',
       type: 'file',
       options: {accept: 'application/pdf'},
+    }),
+    defineField({
+      name: 'flipbookUrl',
+      title: 'Link sfogliabile (Heyzine)',
+      type: 'url',
+      description:
+        'Link Heyzine del numero, es. https://heyzine.com/flip-book/xxxx.html. Se presente, viene mostrato al posto del lettore generato dal PDF.',
+      validation: (rule) => rule.uri({scheme: ['https']}),
     }),
     defineField({
       name: 'featured',

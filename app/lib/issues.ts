@@ -9,6 +9,7 @@ export type Issue = {
   pageCount: number | null
   coverImage: (SanityImageSource & {alt?: string | null}) | null
   pdfUrl: string | null
+  flipbookUrl?: string | null
 }
 
 /** Shown only while the issue has no "Descrizione" in Sanity. */
@@ -39,6 +40,19 @@ export function issueLabel(issue: Pick<Issue, 'issueNumber'>) {
 /** Page with the page-turning reader of an issue. */
 export function issuePath(issue: Pick<Issue, 'issueNumber'>) {
   return issue.issueNumber !== null ? `/riviste/${issue.issueNumber}` : null
+}
+
+/** Heyzine embed URL, only for https links on heyzine.com. */
+export function issueFlipbookEmbedUrl(issue: Pick<Issue, 'flipbookUrl'>) {
+  if (!issue.flipbookUrl) return null
+  try {
+    const url = new URL(issue.flipbookUrl.trim())
+    if (url.protocol !== 'https:') return null
+    if (url.hostname !== 'heyzine.com' && !url.hostname.endsWith('.heyzine.com')) return null
+    return url.toString()
+  } catch {
+    return null
+  }
 }
 
 export function issueDownloadUrl(issue: Pick<Issue, 'pdfUrl' | 'issueNumber'>) {

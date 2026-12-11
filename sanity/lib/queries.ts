@@ -97,7 +97,8 @@ export const FEATURED_ISSUE_QUERY = defineQuery(/* groq */ `
       },
       null
     ),
-    "pdfUrl": pdfFile.asset->url
+    "pdfUrl": pdfFile.asset->url,
+    flipbookUrl
   }
 `)
 
@@ -329,7 +330,8 @@ const issueFields = /* groq */ `
     },
     null
   ),
-  "pdfUrl": pdfFile.asset->url
+  "pdfUrl": pdfFile.asset->url,
+  flipbookUrl
 `
 
 const publishedIssueFilter = /* groq */ `
